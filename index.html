@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بروذرز سنتر — لوحة المراقبة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-dark:#0D0D0D;
+  --bg-card:#1A1A1A;
+  --bg-darker:#111111;
+  --primary:#B07800;
+  --primary-dim:#7a5200;
+  --danger:#B71C1C;
+  --success:#1B6B35;
+  --warning:#BF5900;
+  --info:#1565C0;
+  --purple:#5E35B1;
+  --text-white:#F5F5F5;
+  --text-muted:#9E9E9E;
+  --text-dim:#616161;
+  --border:#2A2A2A;
+}
+html,body{height:100%;font-family:'Cairo',sans-serif;background:var(--bg-dark);color:var(--text-white);direction:rtl}
+body{display:flex;overflow:hidden}
+
+/* SIDEBAR */
+#sidebar{width:220px;min-width:220px;background:var(--bg-darker);border-left:1px solid var(--border);display:flex;flex-direction:column;height:100vh;position:fixed;right:0;top:0;z-index:100}
+.sb-logo{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.sb-logo-icon{width:44px;height:44px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+.sb-logo-title{font-size:15px;font-weight:700;color:var(--text-white)}
+.sb-logo-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+.sb-nav{flex:1;overflow-y:auto;padding:8px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 18px;cursor:pointer;font-size:13px;color:var(--text-muted);transition:all .15s;border-right:3px solid transparent}
+.nav-item:hover{background:rgba(176,120,0,.08);color:var(--text-white)}
+.nav-item.active{background:rgba(176,120,0,.12);color:var(--primary);border-right-color:var(--primary);font-weight:700}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.sb-footer{padding:14px 16px;border-top:1px solid var(--border);font-size:10px;color:var(--text-dim);line-height:1.6}
+
+/* MAIN */
+#main-wrapper{margin-right:220px;flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+#topbar{height:54px;background:var(--bg-darker);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0;position:sticky;top:0;z-index:50}
+#topbar-title{font-size:16px;font-weight:700;color:var(--text-white)}
+#topbar-update{font-size:11px;color:var(--text-muted)}
+#content{flex:1;overflow-y:auto;padding:0}
+section{display:none;padding:24px;min-height:100%}
+section.active{display:block}
+
+/* CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.kpi-card{background:var(--bg-card);border-radius:10px;padding:20px;border-top:3px solid transparent;position:relative}
+.kpi-card .kpi-label{font-size:12px;color:var(--text-muted);margin-bottom:8px}
+.kpi-card .kpi-value{font-size:22px;font-weight:700;line-height:1}
+.kpi-card .kpi-sub{font-size:11px;color:var(--text-dim);margin-top:6px}
+.kpi-gold{border-top-color:var(--primary)}
+.kpi-orange{border-top-color:var(--warning)}
+.kpi-green{border-top-color:var(--success)}
+.kpi-red{border-top-color:var(--danger)}
+.kpi-blue{border-top-color:var(--info)}
+.kpi-purple{border-top-color:var(--purple)}
+
+/* HERO NUMBERS */
+.hero-row{display:flex;gap:16px;margin-bottom:24px}
+.hero-num{flex:1;background:var(--bg-card);border-radius:10px;padding:24px;text-align:center}
+.hero-num .hn-label{font-size:12px;color:var(--text-muted);margin-bottom:10px}
+.hero-num .hn-value{font-size:28px;font-weight:700}
+
+/* SECTION HEADER */
+.sec-header{margin-bottom:20px}
+.sec-title{font-size:18px;font-weight:700;margin-bottom:4px}
+.sec-sub{font-size:12px;color:var(--text-muted)}
+
+/* SUMMARY BAR */
+.summary-bar{display:flex;gap:16px;margin-bottom:20px}
+.summary-stat{background:var(--bg-card);border-radius:8px;padding:14px 18px;flex:1}
+.summary-stat .ss-label{font-size:11px;color:var(--text-muted);margin-bottom:4px}
+.summary-stat .ss-value{font-size:18px;font-weight:700}
+
+/* TABLES */
+.table-wrap{background:var(--bg-card);border-radius:10px;overflow:hidden;margin-bottom:20px}
+.table-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.table-title{font-size:14px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--bg-darker);padding:10px 14px;text-align:right;font-size:11px;font-weight:600;color:var(--text-muted);border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+tbody td{padding:10px 14px;color:var(--text-white);vertical-align:middle}
+.text-muted{color:var(--text-muted)}
+.text-right{text-align:left}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-green{background:rgba(27,107,53,.25);color:#4caf50}
+.badge-red{background:rgba(183,28,28,.25);color:#ef5350}
+.badge-gold{background:rgba(176,120,0,.25);color:#ffb300}
+.badge-blue{background:rgba(21,101,192,.25);color:#42a5f5}
+.badge-purple{background:rgba(94,53,177,.25);color:#ab47bc}
+
+/* SEARCH */
+.search-wrap{padding:12px 18px;border-bottom:1px solid var(--border)}
+.search-input{width:100%;background:var(--bg-darker);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-white);font-family:'Cairo',sans-serif;font-size:13px;outline:none}
+.search-input:focus{border-color:var(--primary)}
+.search-input::placeholder{color:var(--text-dim)}
+
+/* PAGINATION */
+.pagination{padding:12px 18px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border)}
+.pagination-info{font-size:12px;color:var(--text-muted)}
+.pagination-btns{display:flex;gap:8px}
+.btn-page{background:var(--bg-darker);border:1px solid var(--border);color:var(--text-white);padding:5px 14px;border-radius:6px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:12px}
+.btn-page:hover:not(:disabled){border-color:var(--primary);color:var(--primary)}
+.btn-page:disabled{opacity:.35;cursor:not-allowed}
+
+/* WATERFALL */
+.waterfall{background:var(--bg-card);border-radius:10px;overflow:hidden;margin-bottom:20px}
+.wf-row{display:flex;align-items:center;padding:12px 20px;border-bottom:1px solid var(--border)}
+.wf-row:last-child{border-bottom:none}
+.wf-row.wf-total{background:rgba(176,120,0,.08);font-weight:700}
+.wf-row.wf-divider{border-top:2px solid var(--border)}
+.wf-label{flex:1;font-size:13px;color:var(--text-white)}
+.wf-val{font-size:14px;font-weight:700}
+.wf-val.plus{color:#4caf50}
+.wf-val.minus{color:#ef5350}
+.wf-val.result{color:var(--primary)}
+
+/* SPLIT / PARTNER CARDS */
+.partner-row{display:flex;gap:16px;margin-bottom:20px}
+.partner-card{flex:1;background:var(--bg-card);border-radius:10px;padding:20px;border:1px solid var(--border)}
+.partner-card.khalifa{border-color:var(--primary)}
+.partner-card .pc-name{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.partner-card .pc-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.partner-card .pc-row:last-child{border-bottom:none}
+.partner-card .pc-total{font-size:18px;font-weight:700;color:var(--primary);margin-top:12px}
+
+/* CALC EXPLANATION */
+.calc-box{background:var(--bg-card);border:1px solid var(--primary);border-radius:10px;padding:18px 20px;margin-bottom:20px}
+.calc-box .cb-title{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:10px}
+.calc-box ul{list-style:none;padding:0}
+.calc-box ul li{font-size:12px;color:var(--text-muted);padding:4px 0;padding-right:10px}
+.calc-box ul li::before{content:"• ";color:var(--primary)}
+
+/* MONTHLY BAR CHART */
+.bar-chart{background:var(--bg-card);border-radius:10px;padding:20px;margin-bottom:20px}
+.bar-chart .bc-title{font-size:14px;font-weight:700;margin-bottom:16px}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar-label{width:90px;font-size:12px;color:var(--text-muted);text-align:right;flex-shrink:0}
+.bar-track{flex:1;background:var(--bg-darker);border-radius:4px;height:24px;overflow:hidden}
+.bar-fill{height:100%;background:var(--primary);border-radius:4px;transition:width .3s}
+.bar-fill.best{background:var(--success)}
+.bar-value{width:120px;font-size:12px;color:var(--text-white);flex-shrink:0;text-align:left}
+
+/* HIGHLIGHT CARDS ROW */
+.highlight-row{display:flex;gap:16px;margin-bottom:20px}
+.highlight-card{flex:1;background:var(--bg-card);border-radius:10px;padding:16px 18px}
+.highlight-card .hc-label{font-size:11px;color:var(--text-muted);margin-bottom:6px}
+.highlight-card .hc-month{font-size:14px;font-weight:700;margin-bottom:4px}
+.highlight-card .hc-value{font-size:20px;font-weight:700}
+.highlight-card.hc-best{border-top:3px solid var(--success)}
+.highlight-card.hc-worst{border-top:3px solid var(--danger)}
+
+/* SUMMARY TEXT */
+.summary-text{background:var(--bg-card);border-radius:8px;padding:14px 18px;font-size:13px;color:var(--text-muted);margin-bottom:20px;line-height:1.7}
+.summary-text strong{color:var(--primary)}
+
+/* FOOTER */
+.section-footer{margin-top:32px;padding:14px 0;border-top:1px solid var(--border);font-size:11px;color:var(--text-dim);text-align:center}
+
+/* INCOME BREAKDOWN GRID */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.info-card{background:var(--bg-card);border-radius:10px;padding:18px}
+.info-card .ic-title{font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text-muted)}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.info-row .ir-label{color:var(--text-muted)}
+.info-row .ir-val{font-weight:700}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:var(--bg-dark);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:12px}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading p{color:var(--text-muted);font-size:13px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-dim)}
+
+/* RTL number fix — keep numbers LTR */
+.num{direction:ltr;display:inline-block}
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="spinner"></div><p>جاري تحميل البيانات...</p></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">🔧</div>
+    <div class="sb-logo-title">بروذرز سنتر</div>
+    <div class="sb-logo-sub">لوحة المراقبة</div>
+  </div>
+  <nav class="sb-nav" id="sb-nav">
+    <div class="nav-item active" data-section="sec-home"><span class="nav-icon">🏠</span>الرئيسية</div>
+    <div class="nav-item" data-section="sec-finance"><span class="nav-icon">📊</span>الملخص المالي</div>
+    <div class="nav-item" data-section="sec-showroom"><span class="nav-icon">🚗</span>المعرض</div>
+    <div class="nav-item" data-section="sec-creek"><span class="nav-icon">🔩</span>الكريك</div>
+    <div class="nav-item" data-section="sec-expenses"><span class="nav-icon">💸</span>المصاريف</div>
+    <div class="nav-item" data-section="sec-split"><span class="nav-icon">🤝</span>التقسيم</div>
+    <div class="nav-item" data-section="sec-monthly"><span class="nav-icon">📅</span>الشهور</div>
+  </nav>
+  <div class="sb-footer" id="sb-footer">جاري التحميل...</div>
+</aside>
+
+<!-- MAIN -->
+<div id="main-wrapper">
+  <header id="topbar">
+    <div id="topbar-title">الرئيسية</div>
+    <div id="topbar-update"></div>
+  </header>
+  <main id="content">
+
+    <!-- SECTION 1: HOME -->
+    <section id="sec-home" class="active">
+      <div class="sec-header"><div class="sec-title">نظرة عامة</div><div class="sec-sub">ملخص شامل لأداء الورشة</div></div>
+      <div class="kpi-grid" id="home-kpi"></div>
+      <div class="summary-text" id="home-summary"></div>
+      <div id="home-footer"></div>
+    </section>
+
+    <!-- SECTION 2: FINANCE -->
+    <section id="sec-finance">
+      <div class="sec-header"><div class="sec-title">الملخص المالي</div><div class="sec-sub">تفصيل كامل للدخل والمصاريف</div></div>
+      <div class="hero-row" id="finance-hero"></div>
+      <div class="waterfall" id="finance-waterfall"></div>
+      <div class="two-col" id="finance-two-col"></div>
+      <div id="finance-footer"></div>
+    </section>
+
+    <!-- SECTION 3: SHOWROOM -->
+    <section id="sec-showroom">
+      <div class="sec-header"><div class="sec-title">المعرض</div><div class="sec-sub">عمليات قسم المعرض</div></div>
+      <div class="summary-bar" id="showroom-summary"></div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">أداء العمال</span></div>
+        <table><thead><tr><th>اسم العامل</th><th>عدد العمليات</th><th>إجمالي قيمة العمل</th><th>حصة العامل (50%)</th><th>أول عمل</th><th>آخر عمل</th></tr></thead>
+        <tbody id="showroom-workers"></tbody></table>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">جميع العمليات</span></div>
+        <div class="search-wrap"><input class="search-input" id="showroom-search" placeholder="بحث بالسيارة، القطعة، أو العامل..." type="text"></div>
+        <table><thead><tr><th>التاريخ</th><th>الوقت</th><th>السيارة</th><th>القطعة</th><th>العامل</th><th>نوع الدفع</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+        <tbody id="showroom-tbody"></tbody></table>
+        <div class="pagination" id="showroom-pagination"></div>
+      </div>
+      <div id="showroom-footer"></div>
+    </section>
+
+    <!-- SECTION 4: CREEK -->
+    <section id="sec-creek">
+      <div class="sec-header"><div class="sec-title">الكريك</div><div class="sec-sub">عمليات قسم الكريك</div></div>
+      <div class="summary-bar" id="creek-summary"></div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">أداء العمال</span></div>
+        <table><thead><tr><th>اسم العامل</th><th>عدد العمليات</th><th>إجمالي قيمة العمل</th><th>حصة العامل (50%)</th></tr></thead>
+        <tbody id="creek-workers"></tbody></table>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">جميع عمليات الكريك</span></div>
+        <div class="search-wrap"><input class="search-input" id="creek-search" placeholder="بحث بنوع السيارة، الخدمة، أو العامل..." type="text"></div>
+        <table><thead><tr><th>التاريخ</th><th>الوقت</th><th>نوع السيارة</th><th>الخدمة</th><th>العامل</th><th>نوع الدفع</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+        <tbody id="creek-tbody"></tbody></table>
+        <div class="pagination" id="creek-pagination"></div>
+      </div>
+      <div id="creek-footer"></div>
+    </section>
+
+    <!-- SECTION 5: EXPENSES -->
+    <section id="sec-expenses">
+      <div class="sec-header"><div class="sec-title">المصاريف</div><div class="sec-sub">جميع المصاريف والنفقات</div></div>
+      <div class="summary-bar" id="expenses-summary"></div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">المصاريف حسب التصنيف</span></div>
+        <table><thead><tr><th>اسم التصنيف</th><th>عدد السجلات</th><th>إجمالي المبلغ</th><th>النسبة من الإجمالي</th></tr></thead>
+        <tbody id="expenses-cats"></tbody></table>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">جميع المصاريف</span></div>
+        <table><thead><tr><th>التاريخ</th><th>التصنيف</th><th>الوصف</th><th>دفع بواسطة</th><th>المبلغ</th></tr></thead>
+        <tbody id="expenses-tbody"></tbody></table>
+      </div>
+      <div id="expenses-footer"></div>
+    </section>
+
+    <!-- SECTION 6: SPLIT -->
+    <section id="sec-split">
+      <div class="sec-header"><div class="sec-title">التقسيم والأرباح</div><div class="sec-sub">توزيع الأرباح على الشركاء والعمال</div></div>
+      <div id="split-hero" style="margin-bottom:20px"></div>
+      <div class="kpi-grid" id="split-kpis" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div class="two-col" id="split-workers"></div>
+      <div class="partner-row" id="split-partners"></div>
+      <div class="calc-box">
+        <div class="cb-title">طريقة الحساب</div>
+        <ul>
+          <li>كل عامل يأخذ 50% من قيمة كل عمل قام به</li>
+          <li>الشركاء يتقاسمون الـ 50% المتبقية مناصفةً</li>
+          <li>المصاريف والإيجار تُخصم من حصة الشركاء</li>
+          <li>خليفة يظهر كعامل وشريك في آن واحد</li>
+        </ul>
+      </div>
+      <div id="split-footer"></div>
+    </section>
+
+    <!-- SECTION 7: MONTHLY -->
+    <section id="sec-monthly">
+      <div class="sec-header"><div class="sec-title">التفصيل الشهري</div><div class="sec-sub">مقارنة الأداء شهراً بشهر</div></div>
+      <div class="highlight-row" id="monthly-highlights"></div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">الملخص الشهري</span></div>
+        <table><thead><tr><th>الشهر</th><th>دخل المعرض</th><th>دخل الكريك</th><th>الإجمالي</th><th>المصاريف</th><th>صافي الشركاء</th><th>عمليات المعرض</th><th>عمليات الكريك</th></tr></thead>
+        <tbody id="monthly-tbody"></tbody></table>
+      </div>
+      <div class="bar-chart">
+        <div class="bc-title">مخطط الدخل الشهري</div>
+        <div id="monthly-chart"></div>
+      </div>
+      <div id="monthly-footer"></div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+// ─── HELPERS ───────────────────────────────────────────────────────────────
+function fmt(n){
+  if(n==null||isNaN(n))return'0.00 د.ل';
+  return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' د.ل';
+}
+function fmtDate(s){
+  if(!s)return'—';
+  const d=parseDate(s);
+  if(!d)return s;
+  const dd=String(d.getDate()).padStart(2,'0');
+  const mm=String(d.getMonth()+1).padStart(2,'0');
+  const yy=d.getFullYear();
+  return dd+'/'+mm+'/'+yy;
+}
+function fmtTime(s){
+  if(!s)return'—';
+  const d=parseDate(s);
+  if(!d)return'—';
+  let h=d.getHours(),m=d.getMinutes(),ampm=h>=12?'م':'ص';
+  h=h%12||12;
+  return h+':'+String(m).padStart(2,'0')+' '+ampm;
+}
+function parseDate(s){
+  if(!s)return null;
+  // "2026-03-23 20:14:23"
+  const p=s.replace(' ','T');
+  const d=new Date(p);
+  return isNaN(d)?null:d;
+}
+const MONTHS_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function fmtMonth(ym){
+  // ym = "2026-03"
+  const [y,m]=ym.split('-');
+  return MONTHS_AR[parseInt(m,10)-1]+' '+y;
+}
+function statusBadge(st){
+  if(st==='paid')return'<span class="badge badge-green">مدفوع</span>';
+  return'<span class="badge badge-red">دين</span>';
+}
+function payTypeBadge(pt){
+  if(pt==='cash')return'<span class="badge badge-gold">نقدي</span>';
+  if(pt==='card')return'<span class="badge badge-blue">بطاقة</span>';
+  return'<span class="badge badge-red">دين</span>';
+}
+function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ─── NAVIGATION ────────────────────────────────────────────────────────────
+const SECTION_TITLES={'sec-home':'الرئيسية','sec-finance':'الملخص المالي','sec-showroom':'المعرض','sec-creek':'الكريك','sec-expenses':'المصاريف','sec-split':'التقسيم','sec-monthly':'الشهور'};
+function showSection(id){
+  document.querySelectorAll('#content section').forEach(s=>s.classList.remove('active'));
+  const sec=document.getElementById(id);
+  if(sec)sec.classList.add('active');
+  document.getElementById('topbar-title').textContent=SECTION_TITLES[id]||'';
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active',n.dataset.section===id);
+  });
+}
+document.getElementById('sb-nav').addEventListener('click',e=>{
+  const item=e.target.closest('.nav-item');
+  if(item&&item.dataset.section)showSection(item.dataset.section);
+});
+
+// ─── PAGINATION ────────────────────────────────────────────────────────────
+function makePaginator(rows,pageSize,renderRow,tbodyId,paginatorId,searchId){
+  let page=1;
+  let filtered=rows.slice();
+  function render(){
+    const tbody=document.getElementById(tbodyId);
+    const pg=document.getElementById(paginatorId);
+    if(!tbody||!pg)return;
+    const total=filtered.length;
+    const pages=Math.max(1,Math.ceil(total/pageSize));
+    if(page>pages)page=1;
+    const start=(page-1)*pageSize;
+    const slice=filtered.slice(start,start+pageSize);
+    tbody.innerHTML=slice.map(renderRow).join('');
+    pg.innerHTML=`
+      <span class="pagination-info">عرض ${total===0?0:start+1}–${Math.min(start+pageSize,total)} من ${total} سجل</span>
+      <div class="pagination-btns">
+        <button class="btn-page" id="${paginatorId}-prev" ${page<=1?'disabled':''}>السابق</button>
+        <button class="btn-page" id="${paginatorId}-next" ${page>=pages?'disabled':''}>التالي</button>
+      </div>`;
+    document.getElementById(paginatorId+'-prev').onclick=()=>{if(page>1){page--;render();}};
+    document.getElementById(paginatorId+'-next').onclick=()=>{if(page<pages){page++;render();}};
+  }
+  if(searchId){
+    document.getElementById(searchId).addEventListener('input',function(){
+      const q=this.value.trim().toLowerCase();
+      filtered=q?rows.filter(r=>r.__searchStr&&r.__searchStr.includes(q)):rows.slice();
+      page=1;render();
+    });
+  }
+  render();
+}
+
+// ─── MAIN INIT ─────────────────────────────────────────────────────────────
+fetch('./brothers_center_data.json').then(r=>r.json()).then(data=>{
+  document.getElementById('loading').style.display='none';
+  initDashboard(data);
+}).catch(err=>{
+  document.getElementById('loading').innerHTML='<p style="color:#ef5350">فشل تحميل البيانات: '+escHtml(err.message)+'</p>';
+});
+
+function initDashboard(data){
+  const orders=data.orders||[];
+  const creekOrders=data.creek_orders||[];
+  const expenses=data.daily_expenses||[];
+  const employees=data.employees||[];
+
+  // employee map
+  const empMap={};
+  employees.forEach(e=>{empMap[e.id]=e.name;});
+
+  // ── CALCULATIONS ──
+  const paidOrders=orders.filter(o=>o.status==='paid');
+  const paidCreek=creekOrders.filter(o=>o.status==='paid');
+
+  const showroomIncome=paidOrders.reduce((s,o)=>s+(o.price||0),0);
+  const creekIncome=paidCreek.reduce((s,o)=>s+(o.amount||0),0);
+  const grossIncome=showroomIncome+creekIncome;
+  const totalExpenses=expenses.reduce((s,e)=>s+(e.amount||0),0);
+  const netProfit=grossIncome-totalExpenses;
+  const workersTotal=grossIncome*0.5;
+  const ownersPool=grossIncome*0.5-totalExpenses;
+  const owner1Share=ownersPool/2;
+  const owner2Share=ownersPool/2;
+  const khalifaWorkerShare=paidCreek.filter(o=>o.worker==='خليفة').reduce((s,o)=>s+(o.amount||0),0)*0.5;
+  const khalifaTotal=khalifaWorkerShare+owner1Share;
+
+  const cashIn=paidOrders.filter(o=>o.payment_type!=='debt').reduce((s,o)=>s+(o.price||0),0)
+              +paidCreek.filter(o=>o.payment_type!=='debt').reduce((s,o)=>s+(o.amount||0),0);
+  const collectionRate=grossIncome>0?(cashIn/grossIncome*100):0;
+
+  const totalJobs=paidOrders.length+paidCreek.length;
+
+  // Date range
+  const allDates=[...orders,...creekOrders].map(o=>o.created_at).filter(Boolean).map(s=>parseDate(s)).filter(Boolean);
+  const firstDate=allDates.length?new Date(Math.min(...allDates)):new Date();
+  const lastDate=allDates.length?new Date(Math.max(...allDates)):new Date();
+  const operatingMonths=(lastDate.getFullYear()-firstDate.getFullYear())*12+(lastDate.getMonth()-firstDate.getMonth());
+
+  const calc={grossIncome,showroomIncome,creekIncome,totalExpenses,netProfit,workersTotal,ownersPool,
+    owner1Share,owner2Share,khalifaWorkerShare,khalifaTotal,cashIn,collectionRate,
+    totalJobs,firstDate,lastDate,operatingMonths};
+
+  // topbar + sidebar footer
+  document.getElementById('topbar-update').textContent='آخر تحديث: '+fmtDate(lastDate.toISOString());
+  document.getElementById('sb-footer').innerHTML='فترة البيانات:<br>'+fmtDate(firstDate.toISOString())+' — '+fmtDate(lastDate.toISOString());
+
+  const footerHtml='<div class="section-footer">بروذرز سنتر — لوحة مراقبة الشركاء | البيانات حتى '+fmtDate(lastDate.toISOString())+'</div>';
+
+  renderHome(calc,data,empMap,footerHtml);
+  renderFinance(calc,data,footerHtml);
+  renderShowroom(calc,data,empMap,footerHtml);
+  renderCreek(calc,data,footerHtml);
+  renderExpenses(calc,data,footerHtml);
+  renderSplit(calc,data,empMap,footerHtml);
+  renderMonthly(calc,data,footerHtml);
+}
+
+// ─── SECTION 1: HOME ───────────────────────────────────────────────────────
+function renderHome(calc,data,empMap,footer){
+  const cr=calc.collectionRate;
+  const crColor=cr>=80?'kpi-green':cr>=60?'kpi-orange':'kpi-red';
+  const crBadge=cr>=80?'badge-green':cr>=60?'badge-gold':'badge-red';
+  document.getElementById('home-kpi').innerHTML=`
+    <div class="kpi-card kpi-gold">
+      <div class="kpi-label">إجمالي الدخل</div>
+      <div class="kpi-value" style="color:var(--primary)">${fmt(calc.grossIncome)}</div>
+      <div class="kpi-sub">معرض + كريك (مدفوع فقط)</div>
+    </div>
+    <div class="kpi-card kpi-orange">
+      <div class="kpi-label">إجمالي المصاريف</div>
+      <div class="kpi-value" style="color:var(--warning)">${fmt(calc.totalExpenses)}</div>
+      <div class="kpi-sub">${(data.daily_expenses||[]).length} سجل مصروف</div>
+    </div>
+    <div class="kpi-card ${calc.netProfit>=0?'kpi-green':'kpi-red'}">
+      <div class="kpi-label">صافي الربح</div>
+      <div class="kpi-value" style="color:${calc.netProfit>=0?'#4caf50':'#ef5350'}">${fmt(calc.netProfit)}</div>
+      <div class="kpi-sub">بعد خصم المصاريف</div>
+    </div>
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-label">إجمالي العمليات</div>
+      <div class="kpi-value" style="color:#42a5f5">${calc.totalJobs}</div>
+      <div class="kpi-sub">عمليات مدفوعة</div>
+    </div>
+    <div class="kpi-card ${crColor}">
+      <div class="kpi-label">نسبة التحصيل</div>
+      <div class="kpi-value"><span class="badge ${crBadge}" style="font-size:20px;padding:4px 12px">${calc.collectionRate.toFixed(1)}%</span></div>
+      <div class="kpi-sub">نقدي + بطاقة من الإجمالي</div>
+    </div>
+    <div class="kpi-card kpi-purple">
+      <div class="kpi-label">فترة العمل</div>
+      <div class="kpi-value" style="color:#ab47bc">${calc.operatingMonths} شهر</div>
+      <div class="kpi-sub">منذ ${fmtDate(calc.firstDate.toISOString())}</div>
+    </div>`;
+
+  const paidCreek=(data.creek_orders||[]).filter(o=>o.status==='paid');
+  const khalifaJobs=paidCreek.filter(o=>o.worker==='خليفة').length;
+  document.getElementById('home-summary').innerHTML=
+    `الورشة تعمل منذ <strong>${fmtDate(calc.firstDate.toISOString())}</strong> — <strong>${calc.operatingMonths}</strong> شهر وخليفة أنجز <strong>${khalifaJobs}</strong> عملية في الكريك من أصل <strong>${calc.totalJobs}</strong> عملية إجمالية`;
+
+  document.getElementById('home-footer').innerHTML=footer;
+}
+
+// ─── SECTION 2: FINANCE ────────────────────────────────────────────────────
+function renderFinance(calc,data,footer){
+  document.getElementById('finance-hero').innerHTML=`
+    <div class="hero-num">
+      <div class="hn-label">الدخل الإجمالي</div>
+      <div class="hn-value" style="color:var(--primary)">${fmt(calc.grossIncome)}</div>
+    </div>
+    <div class="hero-num">
+      <div class="hn-label">المصاريف الكلية</div>
+      <div class="hn-value" style="color:var(--warning)">${fmt(calc.totalExpenses)}</div>
+    </div>
+    <div class="hero-num">
+      <div class="hn-label">صافي الربح</div>
+      <div class="hn-value" style="color:${calc.netProfit>=0?'#4caf50':'#ef5350'}">${fmt(calc.netProfit)}</div>
+    </div>`;
+
+  document.getElementById('finance-waterfall').innerHTML=`
+    <div class="wf-row"><span class="wf-label">إجمالي الدخل (معرض + كريك)</span><span class="wf-val plus">+ ${fmt(calc.grossIncome)}</span></div>
+    <div class="wf-row"><span class="wf-label">أجور العمال (50%)</span><span class="wf-val minus">− ${fmt(calc.workersTotal)}</span></div>
+    <div class="wf-row"><span class="wf-label">المصاريف والإيجار</span><span class="wf-val minus">− ${fmt(calc.totalExpenses)}</span></div>
+    <div class="wf-row wf-total wf-divider"><span class="wf-label">صافي حصة الشركاء</span><span class="wf-val result">${fmt(calc.ownersPool)}</span></div>`;
+
+  // Payment types breakdown
+  const orders=(data.orders||[]);
+  const creek=(data.creek_orders||[]);
+  const cashO=orders.filter(o=>o.status==='paid'&&o.payment_type==='cash').reduce((s,o)=>s+(o.price||0),0);
+  const cardO=orders.filter(o=>o.status==='paid'&&o.payment_type==='card').reduce((s,o)=>s+(o.price||0),0);
+  const debtO=orders.filter(o=>o.status==='unpaid').reduce((s,o)=>s+(o.price||0),0);
+  const cashC=creek.filter(o=>o.status==='paid'&&o.payment_type==='cash').reduce((s,o)=>s+(o.amount||0),0);
+  const cardC=creek.filter(o=>o.status==='paid'&&o.payment_type==='card').reduce((s,o)=>s+(o.amount||0),0);
+  const debtC=creek.filter(o=>o.status==='unpaid').reduce((s,o)=>s+(o.amount||0),0);
+
+  document.getElementById('finance-two-col').innerHTML=`
+    <div class="info-card">
+      <div class="ic-title">تفصيل الدخل</div>
+      <div class="info-row"><span class="ir-label">المعرض (مدفوع)</span><span class="ir-val">${fmt(calc.showroomIncome)}</span></div>
+      <div class="info-row"><span class="ir-label">عدد عمليات المعرض</span><span class="ir-val">${(data.orders||[]).filter(o=>o.status==='paid').length}</span></div>
+      <div class="info-row"><span class="ir-label">الكريك (مدفوع)</span><span class="ir-val">${fmt(calc.creekIncome)}</span></div>
+      <div class="info-row"><span class="ir-label">عدد عمليات الكريك</span><span class="ir-val">${(data.creek_orders||[]).filter(o=>o.status==='paid').length}</span></div>
+      <div class="info-row" style="border-top:2px solid var(--border);margin-top:4px"><span class="ir-label" style="font-weight:700;color:var(--text-white)">الإجمالي</span><span class="ir-val" style="color:var(--primary)">${fmt(calc.grossIncome)}</span></div>
+    </div>
+    <div class="info-card">
+      <div class="ic-title">تفصيل طريقة الدفع</div>
+      <div class="info-row"><span class="ir-label"><span class="badge badge-gold">نقدي</span></span><span class="ir-val">${fmt(cashO+cashC)}</span></div>
+      <div class="info-row"><span class="ir-label"><span class="badge badge-blue">بطاقة</span></span><span class="ir-val">${fmt(cardO+cardC)}</span></div>
+      <div class="info-row"><span class="ir-label"><span class="badge badge-red">ديون غير محصلة</span></span><span class="ir-val" style="color:#ef5350">${fmt(debtO+debtC)}</span></div>
+      <div class="info-row" style="border-top:2px solid var(--border);margin-top:4px"><span class="ir-label" style="font-weight:700;color:var(--text-white)">نسبة التحصيل</span><span class="ir-val" style="color:${calc.collectionRate>=80?'#4caf50':calc.collectionRate>=60?'#ffb300':'#ef5350'}">${calc.collectionRate.toFixed(1)}%</span></div>
+    </div>`;
+
+  document.getElementById('finance-footer').innerHTML=footer;
+}
+
+// ─── SECTION 3: SHOWROOM ───────────────────────────────────────────────────
+function renderShowroom(calc,data,empMap,footer){
+  const orders=(data.orders||[]).filter(o=>o.status==='paid');
+  const total=orders.reduce((s,o)=>s+(o.price||0),0);
+  const avg=orders.length?total/orders.length:0;
+
+  document.getElementById('showroom-summary').innerHTML=`
+    <div class="summary-stat"><div class="ss-label">إجمالي الإيرادات</div><div class="ss-value" style="color:var(--primary)">${fmt(total)}</div></div>
+    <div class="summary-stat"><div class="ss-label">إجمالي العمليات</div><div class="ss-value">${orders.length}</div></div>
+    <div class="summary-stat"><div class="ss-label">متوسط قيمة العملية</div><div class="ss-value">${fmt(avg)}</div></div>`;
+
+  // Workers table
+  const workerStats={};
+  orders.forEach(o=>{
+    const name=empMap[o.worker_id]||('عامل '+o.worker_id);
+    if(!workerStats[name])workerStats[name]={count:0,total:0,first:null,last:null};
+    workerStats[name].count++;
+    workerStats[name].total+=(o.price||0);
+    const d=parseDate(o.created_at);
+    if(d){
+      if(!workerStats[name].first||d<workerStats[name].first)workerStats[name].first=d;
+      if(!workerStats[name].last||d>workerStats[name].last)workerStats[name].last=d;
+    }
+  });
+  const wRows=Object.entries(workerStats).sort((a,b)=>b[1].total-a[1].total);
+  document.getElementById('showroom-workers').innerHTML=wRows.map(([name,s])=>`
+    <tr>
+      <td><strong>${escHtml(name)}</strong></td>
+      <td>${s.count}</td>
+      <td>${fmt(s.total)}</td>
+      <td style="color:#4caf50">${fmt(s.total*0.5)}</td>
+      <td class="text-muted">${s.first?fmtDate(s.first.toISOString()):'—'}</td>
+      <td class="text-muted">${s.last?fmtDate(s.last.toISOString()):'—'}</td>
+    </tr>`).join('');
+
+  // All orders table (sorted newest first)
+  const allOrders=(data.orders||[]).map(o=>({
+    ...o,
+    __searchStr:[(empMap[o.worker_id]||''),o.car||'',o.part||''].join(' ').toLowerCase()
+  })).sort((a,b)=>{
+    const da=parseDate(a.created_at),db=parseDate(b.created_at);
+    return(db||0)-(da||0);
+  });
+
+  makePaginator(allOrders,20,o=>`
+    <tr>
+      <td>${fmtDate(o.created_at)}</td>
+      <td class="text-muted">${fmtTime(o.created_at)}</td>
+      <td>${escHtml(o.car||'—')}</td>
+      <td>${escHtml(o.part||'—')}</td>
+      <td>${escHtml(empMap[o.worker_id]||('عامل '+o.worker_id))}</td>
+      <td>${payTypeBadge(o.payment_type)}</td>
+      <td style="font-weight:700">${fmt(o.price)}</td>
+      <td>${statusBadge(o.status)}</td>
+    </tr>`,
+    'showroom-tbody','showroom-pagination','showroom-search');
+
+  document.getElementById('showroom-footer').innerHTML=footer;
+}
+
+// ─── SECTION 4: CREEK ──────────────────────────────────────────────────────
+function renderCreek(calc,data,footer){
+  const creek=(data.creek_orders||[]).filter(o=>o.status==='paid');
+  const total=creek.reduce((s,o)=>s+(o.amount||0),0);
+  const avg=creek.length?total/creek.length:0;
+
+  document.getElementById('creek-summary').innerHTML=`
+    <div class="summary-stat"><div class="ss-label">إجمالي الإيرادات</div><div class="ss-value" style="color:var(--primary)">${fmt(total)}</div></div>
+    <div class="summary-stat"><div class="ss-label">إجمالي العمليات</div><div class="ss-value">${creek.length}</div></div>
+    <div class="summary-stat"><div class="ss-label">متوسط قيمة العملية</div><div class="ss-value">${fmt(avg)}</div></div>`;
+
+  // Workers
+  const workers={};
+  creek.forEach(o=>{
+    const w=o.worker||'غير محدد';
+    if(!workers[w])workers[w]={count:0,total:0};
+    workers[w].count++;
+    workers[w].total+=(o.amount||0);
+  });
+  document.getElementById('creek-workers').innerHTML=Object.entries(workers).sort((a,b)=>b[1].total-a[1].total).map(([name,s])=>`
+    <tr>
+      <td><strong>${escHtml(name)}</strong></td>
+      <td>${s.count}</td>
+      <td>${fmt(s.total)}</td>
+      <td style="color:#4caf50">${fmt(s.total*0.5)}</td>
+    </tr>`).join('');
+
+  const allCreek=(data.creek_orders||[]).map(o=>({
+    ...o,
+    __searchStr:[o.worker||'',o.car_type||'',o.service||''].join(' ').toLowerCase()
+  })).sort((a,b)=>{
+    const da=parseDate(a.created_at),db=parseDate(b.created_at);
+    return(db||0)-(da||0);
+  });
+
+  makePaginator(allCreek,20,o=>`
+    <tr>
+      <td>${fmtDate(o.created_at)}</td>
+      <td class="text-muted">${fmtTime(o.created_at)}</td>
+      <td>${escHtml(o.car_type||'—')}</td>
+      <td>${escHtml(o.service||'—')}</td>
+      <td>${escHtml(o.worker||'—')}</td>
+      <td>${payTypeBadge(o.payment_type)}</td>
+      <td style="font-weight:700">${fmt(o.amount)}</td>
+      <td>${statusBadge(o.status)}</td>
+    </tr>`,
+    'creek-tbody','creek-pagination','creek-search');
+
+  document.getElementById('creek-footer').innerHTML=footer;
+}
+
+// ─── SECTION 5: EXPENSES ───────────────────────────────────────────────────
+function renderExpenses(calc,data,footer){
+  const expenses=data.daily_expenses||[];
+  document.getElementById('expenses-summary').innerHTML=`
+    <div class="summary-stat"><div class="ss-label">إجمالي المصاريف</div><div class="ss-value" style="color:var(--warning)">${fmt(calc.totalExpenses)}</div></div>
+    <div class="summary-stat"><div class="ss-label">عدد السجلات</div><div class="ss-value">${expenses.length}</div></div>`;
+
+  const cats={};
+  expenses.forEach(e=>{
+    const c=e.category||'أخرى';
+    if(!cats[c])cats[c]={count:0,total:0};
+    cats[c].count++;
+    cats[c].total+=(e.amount||0);
+  });
+  document.getElementById('expenses-cats').innerHTML=Object.entries(cats).sort((a,b)=>b[1].total-a[1].total).map(([name,s])=>`
+    <tr>
+      <td>${escHtml(name)}</td>
+      <td>${s.count}</td>
+      <td style="font-weight:700">${fmt(s.total)}</td>
+      <td>${calc.totalExpenses>0?(s.total/calc.totalExpenses*100).toFixed(1)+'%':'—'}</td>
+    </tr>`).join('');
+
+  const sorted=[...expenses].sort((a,b)=>{
+    const da=parseDate(a.created_at||a.expense_date),db=parseDate(b.created_at||b.expense_date);
+    return(db||0)-(da||0);
+  });
+  document.getElementById('expenses-tbody').innerHTML=sorted.map(e=>`
+    <tr>
+      <td>${fmtDate(e.expense_date||e.created_at)}</td>
+      <td><span class="badge badge-gold">${escHtml(e.category||'أخرى')}</span></td>
+      <td class="text-muted">${escHtml(e.description||'—')}</td>
+      <td class="text-muted">${escHtml(e.paid_by||'—')}</td>
+      <td style="font-weight:700;color:var(--warning)">${fmt(e.amount)}</td>
+    </tr>`).join('');
+
+  document.getElementById('expenses-footer').innerHTML=footer;
+}
+
+// ─── SECTION 6: SPLIT ──────────────────────────────────────────────────────
+function renderSplit(calc,data,empMap,footer){
+  const poolColor=calc.ownersPool>=0?'#4caf50':'#ef5350';
+  document.getElementById('split-hero').innerHTML=`
+    <div style="background:var(--bg-card);border-radius:12px;padding:28px;text-align:center;border:2px solid ${calc.ownersPool>=0?'var(--success)':'var(--danger)'}">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">صافي حصة الشركاء</div>
+      <div style="font-size:40px;font-weight:700;color:${poolColor}">${fmt(calc.ownersPool)}</div>
+      <div style="font-size:12px;color:var(--text-dim);margin-top:10px">إجمالي الدخل − أجور العمال − المصاريف = الصافي</div>
+    </div>`;
+
+  document.getElementById('split-kpis').innerHTML=`
+    <div class="kpi-card kpi-gold">
+      <div class="kpi-label">إجمالي الدخل</div>
+      <div class="kpi-value" style="color:var(--primary);font-size:16px">${fmt(calc.grossIncome)}</div>
+    </div>
+    <div class="kpi-card kpi-orange">
+      <div class="kpi-label">أجور العمال</div>
+      <div class="kpi-value" style="color:var(--warning);font-size:16px">${fmt(calc.workersTotal)}</div>
+    </div>
+    <div class="kpi-card kpi-red">
+      <div class="kpi-label">المصاريف</div>
+      <div class="kpi-value" style="color:#ef5350;font-size:16px">${fmt(calc.totalExpenses)}</div>
+    </div>
+    <div class="kpi-card ${calc.netProfit>=0?'kpi-green':'kpi-red'}">
+      <div class="kpi-label">الربح الإجمالي</div>
+      <div class="kpi-value" style="color:${calc.netProfit>=0?'#4caf50':'#ef5350'};font-size:16px">${fmt(calc.netProfit)}</div>
+    </div>`;
+
+  // Showroom workers
+  const paidOrders=(data.orders||[]).filter(o=>o.status==='paid');
+  const swStats={};
+  paidOrders.forEach(o=>{
+    const name=empMap[o.worker_id]||('عامل '+o.worker_id);
+    if(!swStats[name])swStats[name]={count:0,total:0};
+    swStats[name].count++;
+    swStats[name].total+=(o.price||0);
+  });
+
+  // Creek workers
+  const paidCreek=(data.creek_orders||[]).filter(o=>o.status==='paid');
+  const cwStats={};
+  paidCreek.forEach(o=>{
+    const w=o.worker||'غير محدد';
+    if(!cwStats[w])cwStats[w]={count:0,total:0};
+    cwStats[w].count++;
+    cwStats[w].total+=(o.amount||0);
+  });
+
+  document.getElementById('split-workers').innerHTML=`
+    <div class="table-wrap">
+      <div class="table-header"><span class="table-title">عمال المعرض</span></div>
+      <table><thead><tr><th>الاسم</th><th>العمليات</th><th>الإجمالي</th><th>حصة العامل (50%)</th></tr></thead>
+      <tbody>${Object.entries(swStats).sort((a,b)=>b[1].total-a[1].total).map(([n,s])=>`
+        <tr><td><strong>${escHtml(n)}</strong></td><td>${s.count}</td><td>${fmt(s.total)}</td><td style="color:#4caf50">${fmt(s.total*0.5)}</td></tr>`).join('')}
+      </tbody></table>
+    </div>
+    <div class="table-wrap">
+      <div class="table-header"><span class="table-title">عمال الكريك</span></div>
+      <table><thead><tr><th>الاسم</th><th>العمليات</th><th>الإجمالي</th><th>حصة العامل (50%)</th></tr></thead>
+      <tbody>${Object.entries(cwStats).sort((a,b)=>b[1].total-a[1].total).map(([n,s])=>`
+        <tr><td><strong>${escHtml(n)}</strong></td><td>${s.count}</td><td>${fmt(s.total)}</td><td style="color:#4caf50">${fmt(s.total*0.5)}</td></tr>`).join('')}
+      </tbody></table>
+    </div>`;
+
+  const lossBadge='<span class="badge badge-red" style="font-size:10px;margin-right:6px">خسارة</span>';
+  const k1Neg=calc.owner1Share<0;
+  const kTotNeg=calc.khalifaTotal<0;
+  const a2Neg=calc.owner2Share<0;
+  document.getElementById('split-partners').innerHTML=`
+    <div class="partner-card khalifa">
+      <div class="pc-name">خليفة <span class="badge badge-purple">عامل + شريك</span></div>
+      <div class="pc-row"><span class="text-muted">حصة الشراكة (25%)</span><span style="font-weight:700;color:${k1Neg?'#ef5350':'inherit'}">${fmt(calc.owner1Share)}${k1Neg?lossBadge:''}</span></div>
+      <div class="pc-row"><span class="text-muted">حصة كعامل (كريك)</span><span style="font-weight:700;color:#4caf50">${fmt(calc.khalifaWorkerShare)}</span></div>
+      <div class="pc-total" style="color:${kTotNeg?'#ef5350':'var(--primary)'}">الإجمالي: ${fmt(calc.khalifaTotal)}${kTotNeg?lossBadge:''}</div>
+    </div>
+    <div class="partner-card">
+      <div class="pc-name">أيمن <span class="badge badge-gold">شريك</span></div>
+      <div class="pc-row"><span class="text-muted">حصة الشراكة (25%)</span><span style="font-weight:700;color:${a2Neg?'#ef5350':'inherit'}">${fmt(calc.owner2Share)}${a2Neg?lossBadge:''}</span></div>
+      <div class="pc-row"><span class="text-muted">حصة كعامل</span><span class="text-muted">—</span></div>
+      <div class="pc-total" style="color:${a2Neg?'#ef5350':'var(--primary)'}">الإجمالي: ${fmt(calc.owner2Share)}${a2Neg?lossBadge:''}</div>
+    </div>`;
+
+  document.getElementById('split-footer').innerHTML=footer;
+}
+
+// ─── SECTION 7: MONTHLY ────────────────────────────────────────────────────
+function renderMonthly(calc,data,footer){
+  const orders=data.orders||[];
+  const creek=data.creek_orders||[];
+  const expenses=data.daily_expenses||[];
+
+  // Group by YYYY-MM
+  const months={};
+  function ensureMonth(ym){if(!months[ym])months[ym]={showroom:0,creek:0,expTotal:0,showroomJobs:0,creekJobs:0};}
+
+  orders.forEach(o=>{
+    const d=parseDate(o.created_at);
+    if(!d)return;
+    const ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    ensureMonth(ym);
+    if(o.status==='paid'){months[ym].showroom+=(o.price||0);months[ym].showroomJobs++;}
+  });
+  creek.forEach(o=>{
+    const d=parseDate(o.created_at);
+    if(!d)return;
+    const ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    ensureMonth(ym);
+    if(o.status==='paid'){months[ym].creek+=(o.amount||0);months[ym].creekJobs++;}
+  });
+  expenses.forEach(e=>{
+    const d=parseDate(e.expense_date||e.created_at);
+    if(!d)return;
+    const ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    ensureMonth(ym);
+    months[ym].expTotal+=(e.amount||0);
+  });
+
+  const sorted=Object.entries(months).sort((a,b)=>b[0].localeCompare(a[0]));
+  if(!sorted.length){
+    document.getElementById('monthly-highlights').innerHTML='';
+    document.getElementById('monthly-tbody').innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">لا توجد بيانات</td></tr>';
+    return;
+  }
+
+  const totals=sorted.map(([ym,m])=>({ym,total:m.showroom+m.creek,...m}));
+  const maxTotal=Math.max(...totals.map(t=>t.total));
+  const best=totals.reduce((a,b)=>b.total>a.total?b:a);
+  const worst=totals.reduce((a,b)=>b.total<a.total?b:a);
+
+  document.getElementById('monthly-highlights').innerHTML=`
+    <div class="highlight-card hc-best">
+      <div class="hc-label">أفضل شهر</div>
+      <div class="hc-month">${fmtMonth(best.ym)}</div>
+      <div class="hc-value" style="color:#4caf50">${fmt(best.total)}</div>
+    </div>
+    <div class="highlight-card hc-worst">
+      <div class="hc-label">أضعف شهر</div>
+      <div class="hc-month">${fmtMonth(worst.ym)}</div>
+      <div class="hc-value" style="color:#ef5350">${fmt(worst.total)}</div>
+    </div>`;
+
+  document.getElementById('monthly-tbody').innerHTML=totals.map(t=>{
+    const net=(t.showroom+t.creek)*0.5-t.expTotal;
+    const isBest=t.ym===best.ym;
+    return`<tr ${isBest?'style="background:rgba(176,120,0,.07)"':''}>
+      <td>${fmtMonth(t.ym)}${isBest?' <span class="badge badge-gold">أفضل شهر</span>':''}</td>
+      <td>${fmt(t.showroom)}</td>
+      <td>${fmt(t.creek)}</td>
+      <td style="font-weight:700">${fmt(t.total)}</td>
+      <td style="color:var(--warning)">${fmt(t.expTotal)}</td>
+      <td style="color:${net>=0?'#4caf50':'#ef5350'};font-weight:700">${fmt(net)}</td>
+      <td>${t.showroomJobs}</td>
+      <td>${t.creekJobs}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('monthly-chart').innerHTML=totals.map(t=>`
+    <div class="bar-row">
+      <span class="bar-label">${fmtMonth(t.ym)}</span>
+      <div class="bar-track"><div class="bar-fill ${t.ym===best.ym?'best':''}" style="width:${maxTotal>0?((t.total/maxTotal)*100).toFixed(1):0}%"></div></div>
+      <span class="bar-value">${fmt(t.total)}</span>
+    </div>`).join('');
+
+  document.getElementById('monthly-footer').innerHTML=footer;
+}
+</script>
+</body>
+</html>
